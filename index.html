@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>配信防災オーバーレイ | 訓練用</title>
+  <style>:root{color-scheme:dark;--bg:#101821;--panel:#172432;--line:#354657;--ink:#f2f5f9;--muted:#b6c5d0;--mint:#a1f0ca;--mark:#ffd27b;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.55}body,.app{min-width:0}
+.app{max-width:1120px;margin:auto;padding:clamp(16px,4vw,52px)}
+.intro{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:26px}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,5vw,42px);line-height:1.18;margin:.5rem 0}h2{font-size:1.13rem;line-height:1.3}.lead,footer,.controls>p:not(.eyebrow){color:var(--muted)}
+.eyebrow{color:var(--mint);font-size:.76rem;font-weight:800;letter-spacing:.06em}.status-light{display:inline-block;background:var(--mint);width:8px;height:8px;border-radius:50%;margin-right:7px}
+button{font:inherit;line-height:1.3;min-height:44px;border-radius:8px;padding:.55rem .75rem;color:var(--ink);background:#223344;border:1px solid #4d6272;cursor:pointer}
+button:focus-visible{outline:3px solid var(--mark);outline-offset:3px}button:hover:not(:disabled){border-color:var(--mint)}button:disabled{opacity:.5;cursor:not-allowed}
+.languages{display:flex;gap:5px;white-space:nowrap}.languages button{font-size:.81rem}
+.languages [aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#0d281d;font-weight:700}
+.work{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(260px,1fr);align-items:start;gap:18px}
+.preview,.controls{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}
+.preview-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.tag{font-size:.78rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.stage{width:100%;min-width:0;aspect-ratio:16/9;min-height:0;position:relative;display:grid;place-content:center;text-align:center;border-radius:7px;isolation:isolate;overflow:hidden;background:#09111b repeating-linear-gradient(144deg,#0e1b28 0 1px,transparent 1px 16px);border:1px solid #445c6d}
+.cross{font-size:2.9rem;color:#98abba;line-height:1}.stage>p{color:#b1bfcc;font-size:.8rem;margin-bottom:2rem}
+.slate{position:absolute;bottom:5%;left:5%;right:5%;text-align:left;display:grid;gap:0;color:#13202a}
+.slate>strong{width:fit-content;max-width:100%;background:var(--mark);font-size:clamp(.72rem,1.6vw,1rem);padding:.4rem .55rem;border-radius:5px 5px 0 0;line-height:1.3}
+.scenes{display:grid;gap:2px}
+.scene{background:#faf8ea;color:#15202d;border-left:9px solid var(--mark);width:min(100%,35rem);padding:.35rem .65rem;border-radius:0 0 5px 0;display:flex;justify-content:space-between;gap:.45rem;align-items:center;text-align:left;font-size:clamp(.78rem,1.9vw,1.05rem);font-weight:750;overflow-wrap:anywhere}
+.scene span:last-child{font-family:monospace;white-space:nowrap}
+.controls{display:grid;gap:11px}.controls>p{font-size:.85rem}.primary{background:var(--mint);border-color:var(--mint);color:#0d281d;font-weight:800}.manual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.timeline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.timeline li{border-top:2px solid var(--line);padding-top:5px;color:var(--muted);font-size:.73rem;overflow-wrap:anywhere}.timeline li.active{border-color:var(--mark);color:var(--mark);font-weight:800}.timeline li.done{border-color:var(--mint)}
+.result{min-height:1.35em;line-height:1.35}.screen-action{margin-top:10px}.capture .intro,.capture .controls,.capture footer,.capture .preview-top{display:none}
+.capture{background:transparent}.capture .app{padding:0;max-width:none}.capture .work{display:block}.capture .preview,.capture .stage{background:transparent;border:0;padding:0;border-radius:0}.capture .stage{height:100dvh;min-height:0;width:100%;aspect-ratio:auto}.capture .stage>p,.capture .cross{visibility:hidden}
+.capture .screen-action{position:fixed;right:10px;top:10px;opacity:.2;z-index:1;margin:0}.capture .screen-action:hover,.capture .screen-action:focus-visible{opacity:1}.capture .slate>strong{font-size:clamp(.77rem,2.2vmin,1.3rem)}
+footer{margin:18px 0 0;font-size:.85rem}
+@media(max-width:690px){.work{grid-template-columns:minmax(0,1fr)}.intro{flex-wrap:wrap;margin-bottom:17px}.manual button{padding-inline:.35rem}.preview,.controls{padding:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="intro">
+      <div>
+        <p class="eyebrow"><span class="status-light" aria-hidden="true"></span><span id="localBadge">オフライン / 合成データのみ</span></p>
+        <h1 id="heading">配信防災オーバーレイ</h1>
+        <p class="lead" id="lead">録画素材やテスト映像に重ねる訓練テロップです。実際の災害情報は扱いません。</p>
+      </div>
+      <div class="languages" aria-label="Display language">
+        <button id="ja" type="button" lang="ja" aria-pressed="true">日本語</button>
+        <button id="en" type="button" lang="en" aria-pressed="false">English</button>
+      </div>
+    </header>
+
+    <main class="work">
+      <section class="preview" aria-labelledby="previewTitle">
+        <div class="preview-top"><h2 id="previewTitle">映像プレビュー</h2><span class="tag">16:9</span></div>
+        <div class="stage" id="stage">
+          <div class="cross" aria-hidden="true">+</div>
+          <p id="wait">画面収録の待機中</p>
+          <div class="slate">
+            <strong id="overlayLabel">訓練映像・実際の警報ではありません</strong>
+            <div class="scenes" id="scenes" aria-live="polite"></div>
+          </div>
+        </div>
+        <button class="screen-action" type="button" id="capture">映像だけ表示</button>
+      </section>
+
+      <aside class="controls" aria-labelledby="controlTitle">
+        <p class="eyebrow"><span id="controlEyebrow">テスト操作</span></p>
+        <h2 id="controlTitle">表示を練習する</h2>
+        <p id="controlSub">一連の流れを再生するか、各段階を手動で確認できます。</p>
+        <button class="primary" type="button" id="play">一連を再生</button>
+        <div class="manual">
+          <button type="button" id="issue">発報（合成）</button>
+          <button type="button" id="update" disabled>更新</button>
+          <button type="button" id="cancel" disabled>取消</button>
+          <button type="button" id="reset">リセット</button>
+        </div>
+        <ul class="timeline" id="timeline" aria-label="訓練進行"></ul>
+        <p class="result" id="result" role="status"></p>
+      </aside>
+    </main>
+    <footer id="footer">録画・ローカルプレビュー専用です。避難や災害対応の判断に使わないでください。</footer>
+  </div>
+  <script>/* Newly authored, synthetic-only lifecycle. No inputs from outside this page. */
+const ids = Object.freeze(["A", "B", "C"]);
+const validTime = n => Number.isSafeInteger(n) && n >= 0;
+const row = (status, endsAt = null) => Object.freeze({status, endsAt});
+const state = (seq, now, rows) => Object.freeze({seq, now, rows: Object.freeze(rows)});
+const statuses = ["idle", "active", "cancelled", "expired"];
+
+function init(now = 0) {
+  if (!validTime(now)) throw RangeError("Invalid clock");
+  return state(0, now, ids.map(() => row("idle")));
+}
+
+function advance(s, now) {
+  if (!validTime(now) || now <= s.now) return s;
+  return state(s.seq, now, s.rows.map(r =>
+    r.status === "active" && now >= r.endsAt ? row("expired") : r
+  ));
+}
+
+function reduce(s, e, now) {
+  if (!validTime(now) || !e || Object.getPrototypeOf(e) !== Object.prototype) return s;
+  const {id, seq, type, durationMs} = e;
+  const i = ids.indexOf(id);
+  if (i < 0 || !Number.isSafeInteger(seq) || seq <= s.seq || !["issue", "update", "cancel"].includes(type)) return s;
+  const keys = type === "cancel" ? ["id", "seq", "type"] : ["id", "seq", "type", "durationMs"];
+  if (Reflect.ownKeys(e).length !== keys.length || !keys.every(k => Object.hasOwn(e, k))) return s;
+
+  const n = advance(s, now);
+  const status = n.rows[i].status;
+  let next;
+  if (type === "cancel") {
+    if (status === "cancelled") return s;
+    next = row("cancelled");
+  } else {
+    const correctPhase = status === (type === "issue" ? "idle" : "active");
+    const validDuration = Number.isSafeInteger(durationMs) && durationMs >= 1000 && durationMs <= 300000;
+    if (!correctPhase || !validDuration || !validTime(n.now + durationMs)) return s;
+    next = row("active", n.now + durationMs);
+  }
+  return state(seq, n.now, n.rows.map((old, j) => i === j ? next : old));
+}
+
+const copy = {
+  ja: ["訓練映像・実際の警報ではありません", "架空シーン", "開始前", "表示中", "取消済み", "期限終了"],
+  en: ["DRILL FOOTAGE • NOT A REAL WARNING", "Fictional scene", "Not started", "On screen", "Cancelled", "Expired"]
+};
+
+function view(s, now, lang = "ja") {
+  const t = lang === "en" ? copy.en : copy.ja;
+  const current = advance(s, now);
+  return {
+    banner: t[0],
+    rows: current.rows.map((r, i) => ({
+      id: ids[i],
+      label: t[1] + " " + ids[i],
+      status: r.status,
+      statusLabel: t[2 + statuses.indexOf(r.status)],
+      remainingSeconds: r.status === "active" ? Math.ceil((r.endsAt - current.now) / 1000) : null
+    }))
+  };
+}
+
+const Demo = Object.freeze({init, advance, reduce, view});
+(() => {
+  "use strict";
+  const labels = {
+    ja:{
+      localBadge:"オフライン / 合成データのみ", heading:"配信防災オーバーレイ",
+      lead:"録画素材やテスト映像に重ねる訓練テロップです。実際の災害情報は扱いません。",
+      previewTitle:"映像プレビュー", wait:"画面収録の待機中", capture:"映像だけ表示", back:"操作画面へ戻る",
+      controlEyebrow:"テスト操作", controlTitle:"表示を練習する",
+      controlSub:"一連の流れを再生するか、各段階を手動で確認できます。",
+      play:"一連を再生", replay:"はじめから再生", issue:"発報（合成）", update:"更新", cancel:"取消", reset:"リセット",
+      footer:"録画・ローカルプレビュー専用です。避難や災害対応の判断に使わないでください。",
+      trace:"訓練進行", marks:["発報","更新","取消","期限切れ"],
+      phase:{empty:"操作を選ぶと訓練表示が始まります。",issue:"架空の発報を表示しました。",update:"架空シーンを更新しました。",cancel:"取り消しました。",expire:"表示期限が終了しました。"},
+      names:{A:["架空警報 A / 初回","架空警報 A / 更新"],B:["架空警報 B / 期限確認","架空警報 B / 更新"],C:["架空警報 C / 手動確認","架空警報 C / 更新"]}
+    },
+    en:{
+      localBadge:"Offline / synthetic data only", heading:"Disaster Overlay Practice",
+      lead:"Practice placing an overlay in a recording or local preview. No real emergency information is used.",
+      previewTitle:"Video preview", wait:"Waiting for a recording preview", capture:"Show overlay only", back:"Return to controls",
+      controlEyebrow:"Rehearsal controls", controlTitle:"Practice the sequence",
+      controlSub:"Play the full rehearsal or check each step on its own.",
+      play:"Play rehearsal", replay:"Restart rehearsal", issue:"Issue (synthetic)", update:"Update", cancel:"Cancel", reset:"Reset",
+      footer:"Local recording and preview only. Do not use for evacuation or disaster response decisions.",
+      trace:"Rehearsal progress", marks:["Issue","Update","Cancel","Expiry"],
+      phase:{empty:"Choose a control to start.",issue:"Synthetic warning displayed.",update:"Fictional scene updated.",cancel:"Fictional scene cancelled.",expire:"The display has expired."},
+      names:{A:["Fictional warning A / initial","Fictional warning A / updated"],B:["Fictional warning B / expiry check","Fictional warning B / updated"],C:["Fictional warning C / manual check","Fictional warning C / updated"]}
+    }
+  };
+  const $ = id => document.getElementById(id);
+  const now = () => Math.floor(performance.now());
+  const timed = [
+    {at:0, type:"issue", id:"A", durationMs:5200},
+    {at:2100, type:"update", id:"A", durationMs:5200},
+    {at:4400, type:"cancel", id:"A"},
+    {at:5300, type:"issue", id:"B", durationMs:3600}
+  ];
+  let model = Demo.init(now()), lang = "ja", auto = null, stageOnly = false;
+  let phase = "empty", history = new Set(), revisions = new Set(), sceneKey = "", markKey = "";
+
+  function dispatch(type, id, when, durationMs) {
+    const event = type === "cancel" ? {id,seq:model.seq+1,type} : {id,seq:model.seq+1,type,durationMs};
+    const next = Demo.reduce(model,event,when);
+    if (next === model) return;
+    model = next;
+    phase = type;
+    history.add(type);
+    if (type === "update") revisions.add(id);
+  }
+
+  function tick() {
+    const time = now();
+    // Replay at scheduled timestamps, not at callback time. A hidden tab cannot
+    // make an expired scene reappear when it becomes visible.
+    if (auto) {
+      while (auto.cursor < timed.length && time >= auto.origin + timed[auto.cursor].at) {
+        const e = timed[auto.cursor++];
+        dispatch(e.type,e.id,auto.origin+e.at,e.durationMs);
+      }
+    }
+    const countExpired = s => s.rows.filter(r=>r.status==="expired").length;
+    const before = countExpired(model);
+    model = Demo.advance(model,time);
+    if (countExpired(model) > before || (auto && time >= auto.origin + 8900 && auto.cursor === timed.length)) {
+      phase = "expire";
+      history.add("expire");
+      if (auto && time >= auto.origin + 8900) auto = null;
+    }
+    render(time);
+  }
+
+  function clear() {
+    model = Demo.init(now());
+    phase = "empty";
+    history = new Set();
+    revisions = new Set();
+    auto = null;
+  }
+
+  function render(time) {
+    const s = Demo.view(model,time,lang);
+    const l = labels[lang];
+    $("overlayLabel").textContent = s.banner;
+    const active = s.rows.filter(r=>r.status==="active");
+    const fresh = s.rows.find(r=>r.status==="idle");
+    const nextSceneKey = lang + JSON.stringify(active.map(r=>[r.id,revisions.has(r.id)]));
+    if (sceneKey !== nextSceneKey) {
+      $("scenes").replaceChildren(...active.map(r => {
+        const el = document.createElement("div"), caption = document.createElement("span"), remaining = document.createElement("span");
+        el.className = "scene";
+        caption.textContent = l.names[r.id][revisions.has(r.id)?1:0];
+        remaining.textContent = r.remainingSeconds + " s";
+        remaining.setAttribute("aria-hidden","true");
+        remaining.dataset.countdown=r.id;
+        el.append(caption,remaining);
+        return el;
+      }));
+      sceneKey = nextSceneKey;
+    }
+    for(const r of active) {
+      const el=$('scenes').querySelector('[data-countdown="'+r.id+'"]');
+      const value=r.remainingSeconds + " s";
+      if(el && el.textContent!==value) el.textContent=value;
+    }
+    const key = lang + phase + Array.from(history).join("/");
+    if (key !== markKey) {
+      const types = ["issue","update","cancel","expire"];
+      $("timeline").replaceChildren(...types.map((type,i)=>{
+        const el = document.createElement("li");
+        el.textContent = l.marks[i];
+        if (phase === type) {el.className="active";el.setAttribute("aria-current","step");}
+        else if (history.has(type)) el.className="done";
+        return el;
+      }));
+      $("result").textContent=l.phase[phase];
+      markKey=key;
+    }
+    $("issue").disabled = !fresh || active.length > 0;
+    $("update").disabled = !active.length;
+    $("cancel").disabled = !active.length;
+    $("play").textContent = auto ? l.replay : l.play;
+  }
+
+  function setLanguage(code) {
+    lang = code;
+    document.documentElement.lang=code;
+    const l=labels[code];
+    document.title=l.heading;
+    for (const key of ["localBadge","heading","lead","previewTitle","wait","controlEyebrow","controlTitle","controlSub","issue","update","cancel","reset","footer"]) $(key).textContent=l[key];
+    $("timeline").setAttribute("aria-label",l.trace);
+    $("ja").setAttribute("aria-pressed",String(code==="ja"));
+    $("en").setAttribute("aria-pressed",String(code==="en"));
+    $("capture").textContent=stageOnly?l.back:l.capture;
+    render(now());
+  }
+
+  function manual(type) {
+    tick();
+    auto=null;
+    const t=now();
+    const s=Demo.view(model,t,lang);
+    const r=s.rows.find(x=>x.status===(type==="issue"?"idle":"active"));
+    if(r) dispatch(type,r.id,t,type==="issue"?9000:12500);
+    render(t);
+  }
+
+  function toggleCapture(set) {
+    stageOnly=set;
+    document.body.classList.toggle("capture",set);
+    $("capture").textContent=set?labels[lang].back:labels[lang].capture;
+  }
+
+  $("ja").addEventListener("click",()=>setLanguage("ja"));
+  $("en").addEventListener("click",()=>setLanguage("en"));
+  $("play").addEventListener("click",()=>{clear();auto={origin:now(),cursor:0};tick();});
+  $("issue").addEventListener("click",()=>manual("issue"));
+  $("update").addEventListener("click",()=>manual("update"));
+  $("cancel").addEventListener("click",()=>manual("cancel"));
+  $("reset").addEventListener("click",()=>{clear();tick();});
+  $("capture").addEventListener("click",()=>toggleCapture(!stageOnly));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&stageOnly)toggleCapture(false);});
+  document.addEventListener("visibilitychange",tick);
+  window.addEventListener("pageshow",tick);
+  setLanguage("ja");
+  setInterval(tick,150);
+})();
+</script>
+</body>
+</html>
