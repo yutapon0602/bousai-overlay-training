@@ -1,4 +1,12 @@
-# 配信防災オーバーレイ / Disaster Overlay Practice
+# LiveShield 配信防災オーバーレイ / Broadcast Disaster Overlay
+
+## 実配信用オーバーレイ
+
+**[実配用のソースと起動手順](live/README.md)**。実際の配信に導入したLiveShieldから、気象庁の公開XMLを取得し、最近の防災情報の見出しを配信画面に出す機能を切り出しました。通常時は透明です。既存の配信サービスの非公開設定・鍵・他機能は含みません。
+
+気象情報の補助表示です。緊急地震速報は対象外で、公式の警報・避難情報に代わるものではありません。
+
+下のオフライン版は、実配信を始める前に表示の位置や文字の見え方を試したい人向けです。実配信用の利用に必須ではありません。
 
 ## なぜこのツールが必要か
 
@@ -6,13 +14,13 @@
 
 [公開時の告知（X）](https://x.com/LiveShield_jp/status/2069182817477726565) · [LiveShieldの案内](https://www.lc-os.cloud/bosai-obs) · [実配信用ブラウザソース](https://www.lc-os.cloud/obs/emergency)（速報がないときは透明）
 
-**このリポジトリの公開範囲：** 配信者が実際の速報を待たず、録画やローカルプレビューで表示位置・読みやすさ・表示の切り替わりを確認するための練習用コンポーネントをMITライセンスで公開しています。ここにあるのは架空のデータだけを使う練習用コードで、LiveShield本体の実データ連携や本番設定は含みません。実配信への導入実績は本体についてのもので、この公開デモの利用実績とは区別しています。
+**下記のオフライン動作確認用の範囲：** 配信者が実際の速報を待たず、録画やローカルプレビューで表示位置・読みやすさ・表示の切り替わりを確認するための練習用コンポーネントをMITライセンスで公開しています。下記の練習用ページは架空のデータだけを使うもので、LiveShield本体の実データ連携や本番設定は含みません。実配信への導入実績は本体についてのもので、この公開デモの利用実績とは区別しています。
 
 ## Why this exists
 
 Streamers and viewers wearing headphones or concentrating on a stream may miss important disaster information from TV or their surroundings. LiveShield offers a free, no-signup overlay to help them notice that information on the screen they are already watching. The operator has used the live overlay in their own broadcasts. It is supplementary, not a replacement for official warnings or evacuation guidance.
 
-This MIT-licensed repository is an offline rehearsal tool. It uses synthetic events so streamers can check placement, legibility, updates, and removal before going live. It does not contain the live service code, alert feed, or production configuration.
+The offline rehearsal tool in this repository uses synthetic events so streamers can check placement, legibility, updates, and removal before going live. The rehearsal tool does not use the live feed. The production-derived public XML overlay is available separately in [live/](live/README.md); neither part contains the hosted service configuration.
 
 
 自分の録画やローカルプレビューで、防災テロップを置く大きさと流れを練習するツールです。**すべて架空の訓練表示です。実際の警報情報は表示しません。避難・防災・災害対応の判断に使わないでください。**
