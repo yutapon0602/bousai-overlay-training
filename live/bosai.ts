@@ -8,6 +8,7 @@ export type EmergencyLatestResponse = {
   message: string;
   source: "気象庁";
   updatedAt: string;
+  feedStatus?: "available" | "partial" | "unavailable";
 };
 
 export const EMERGENCY_OFFICIAL_NOTICE =
@@ -66,7 +67,7 @@ export async function fetchLatestEmergencyInfo(
   fetcher: typeof fetch = fetch,
 ): Promise<EmergencyLatestResponse> {
   try {
-    const feeds = await Promise.all(
+    const settled = await Promise.allSettled(
       FEEDS.map(async (feed) => {
         const response = await fetcher(feed.url, {
           cache: "no-store",
@@ -77,14 +78,16 @@ export async function fetchLatestEmergencyInfo(
           },
         });
         if (!response.ok) {
-          return [] as EmergencyFeedEntry[];
+          throw new Error("Feed unavailable");
         }
         return parseEmergencyAtomFeed(await response.text(), feed.type);
       }),
     );
 
-    const latest = feeds
-      .flat()
+    const healthy = settled.filter((feed) => feed.status === "fulfilled");
+    const feedStatus = healthy.length === FEEDS.length ? "available" : healthy.length > 0 ? "partial" : "unavailable";
+    const latest = healthy
+      .flatMap((feed) => feed.value)
       .filter((entry) => {
         const age = now.getTime() - Date.parse(entry.updatedAt);
         return Number.isFinite(age) && age >= 0 && age < 600000 &&
@@ -98,7 +101,7 @@ export async function fetchLatestEmergencyInfo(
       .at(0);
 
     if (!latest) {
-      return buildStandbyResponse(now);
+      return { ...buildStandbyResponse(now), feedStatus };
     }
 
     const level: EmergencyLevel = "info";
@@ -110,9 +113,10 @@ export async function fetchLatestEmergencyInfo(
       message: latest.title,
       source: "気象庁",
       updatedAt: latest.updatedAt,
+      feedStatus,
     };
   } catch {
-    return buildStandbyResponse(now);
+    return { ...buildStandbyResponse(now), feedStatus: "unavailable" };
   }
 }
 
